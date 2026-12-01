@@ -1,0 +1,34 @@
+// Адвент-календар Італіки (/avvento): 24 фразеологізми на 1–24 грудня.
+// it — фраза, lit — дослівно, mean — значення, uk — український відповідник,
+// ex / exu — приклад і переклад, q — (необов'язково) власне питання дня: перший варіант — правильний.
+const YEAR = 2026;
+const PROMO_PREFIX = "NATALE270";
+const PASS_SCORE = 10;   // з 12
+const QUIZ_LEN = 12;
+const DAYS = [
+{it:"In bocca al lupo!",lit:"«У пащу вовку!»",mean:"Удачі! Кажуть перед іспитом, співбесідою чи важливою справою. Відповідати треба «Crepi!» («Хай здохне [вовк]!»), а не «grazie».",uk:"Ні пуху ні пера!",ex:"— Domani ho l'esame di guida. — In bocca al lupo! — Crepi!",exu:"— Завтра в мене іспит з водіння. — Ні пуху ні пера! — До біса!",q:{t:"Що правильно відповісти на «In bocca al lupo!»?",o:["Crepi!","Grazie mille!","Anche a te!"]}},
+{it:"Essere al verde",lit:"«Бути на зеленому»",mean:"Не мати грошей, сидіти без копійки.",uk:"Бути на мілі",ex:"Questo mese non esco, sono al verde.",exu:"Цього місяця я нікуди не ходжу, я на мілі."},
+{it:"Non avere peli sulla lingua",lit:"«Не мати волосся на язиці»",mean:"Говорити прямо все, що думаєш.",uk:"Рубати правду в очі",ex:"Chiedi a Giulia: lei non ha peli sulla lingua.",exu:"Спитай у Джулії — вона завжди каже як є."},
+{it:"Acqua in bocca!",lit:"«Воду в рот!»",mean:"Нікому ні слова, це секрет.",uk:"Тримай язик за зубами",ex:"Organizziamo una festa a sorpresa per Marco. Acqua in bocca!",exu:"Ми влаштовуємо Марко вечірку-сюрприз. Нікому ні слова!"},
+{it:"Prendere due piccioni con una fava",lit:"«Зловити двох голубів одним бобом»",mean:"Однією дією досягти двох цілей.",uk:"Вбити двох зайців",ex:"Vado a Roma per lavoro e vedo anche mia zia: prendo due piccioni con una fava.",exu:"Їду в Рим у справах і заодно побачу тітку — вб'ю двох зайців."},
+{it:"Avere la testa tra le nuvole",lit:"«Мати голову в хмарах»",mean:"Бути неуважним, мрійливим, думати про своє.",uk:"Витати в хмарах",ex:"Scusa, non ti ho sentito: oggi ho la testa tra le nuvole.",exu:"Вибач, я тебе не почула — сьогодні витаю в хмарах."},
+{it:"Costare un occhio della testa",lit:"«Коштувати око з голови»",mean:"Коштувати дуже дорого.",uk:"Коштувати цілий статок",ex:"Quella borsa è bellissima, ma costa un occhio della testa.",exu:"Сумка неймовірна, але коштує цілий статок."},
+{it:"Fare il ponte",lit:"«Зробити міст»",mean:"Взяти вихідний між святом і вихідними, щоб відпочити кілька днів поспіль. 8 грудня в Італії свято Immacolata, і цього року воно у вівторок.",uk:"Зробити собі довгі вихідні",ex:"L'8 dicembre è martedì: faccio il ponte e lunedì resto a casa!",exu:"8 грудня — вівторок: візьму вихідний і в понеділок посиджу вдома!"},
+{it:"Non vedere l'ora",lit:"«Не бачити години»",mean:"Дуже чекати чогось, не могти дочекатися.",uk:"Не можу дочекатися",ex:"Non vedo l'ora di tornare in Italia!",exu:"Не можу дочекатися, коли повернуся в Італію!"},
+{it:"Rompere il ghiaccio",lit:"«Розбити лід»",mean:"Розрядити атмосферу, почати розмову з незнайомими.",uk:"Розтопити кригу",ex:"Per rompere il ghiaccio ho fatto una battuta sul tempo.",exu:"Щоб розтопити кригу, я пожартувала про погоду."},
+{it:"Avere un diavolo per capello",lit:"«Мати по чорту на кожну волосину»",mean:"Бути дуже злим і роздратованим.",uk:"Бути на взводі",ex:"Non parlargli adesso: ha un diavolo per capello.",exu:"Не чіпай його зараз — він страшенно злий."},
+{it:"Essere come il prezzemolo",lit:"«Бути як петрушка»",mean:"З'являтися всюди, бути в кожній компанії.",uk:"Бути в кожній бочці затичкою",ex:"Luca è come il prezzemolo: lo trovi a ogni festa.",exu:"Лука всюди: його зустрінеш на кожній вечірці."},
+{it:"Cadere dalle nuvole",lit:"«Впасти з хмар»",mean:"Бути вкрай здивованим, бо нічого про це не знав.",uk:"Як грім серед ясного неба",ex:"Quando mi hanno detto che si sposavano, sono caduta dalle nuvole.",exu:"Коли мені сказали, що вони одружуються, я була в шоці — нічого не знала."},
+{it:"Tutto fa brodo",lit:"«Усе йде в бульйон»",mean:"Усе згодиться, кожна дрібниця йде на користь.",uk:"З миру по нитці",ex:"Guardo anche le serie in italiano: tutto fa brodo!",exu:"Ще й серіали італійською дивлюся — усе на користь!"},
+{it:"Una volta ogni morte di papa",lit:"«Раз на кожну смерть папи»",mean:"Дуже-дуже рідко.",uk:"Раз на сто років",ex:"Mio fratello mi chiama una volta ogni morte di papa.",exu:"Брат дзвонить мені раз на сто років."},
+{it:"Essere in gamba",lit:"«Бути в нозі»",mean:"Бути здібним, тямущим, молодцем. А «In gamba!» на прощання означає «Бережи себе!».",uk:"Бути молодцем",ex:"La nuova insegnante è proprio in gamba.",exu:"Нова викладачка — справжня молодчина."},
+{it:"Fare una figuraccia",lit:"«Зробити погану фігуру»",mean:"Осоромитися, опинитися в незручній ситуації.",uk:"Осоромитися",ex:"Ho chiamato il mio capo «mamma». Che figuraccia!",exu:"Я назвала начальника «мамою». От сором!"},
+{it:"Piove sul bagnato",lit:"«Дощ падає на мокре»",mean:"Одна неприємність за іншою (буває й навпаки: щастить тому, кому й так щастить).",uk:"Біда не приходить сама",ex:"Ho perso il treno e poi ha iniziato a piovere: piove sul bagnato!",exu:"Спізнилася на потяг, а потім ще й дощ пішов — біда не приходить сама!"},
+{it:"Avere le mani in pasta",lit:"«Мати руки в тісті»",mean:"Бути причетним до справи, мати зв'язки, знати всі ходи.",uk:"Бути в темі",ex:"Chiedi a Paolo: ha le mani in pasta in tutto il quartiere.",exu:"Спитай у Паоло — у нього зв'язки по всьому району."},
+{it:"Hai voluto la bicicletta? E adesso pedala!",lit:"«Хотів велосипед? Тепер крути педалі!»",mean:"Сам так вирішив — тепер не скаржся.",uk:"Любиш кататися — люби й саночки возити",ex:"Volevi due cani? Hai voluto la bicicletta? E adesso pedala!",exu:"Хотіла двох собак? Любиш кататися — люби й саночки возити!"},
+{it:"Chi dorme non piglia pesci",lit:"«Хто спить — риби не ловить»",mean:"Хто нічого не робить, той нічого й не отримує.",uk:"Під лежачий камінь вода не тече",ex:"Iscriviti subito al corso: chi dorme non piglia pesci!",exu:"Записуйся на курс одразу: під лежачий камінь вода не тече!"},
+{it:"Natale con i tuoi, Pasqua con chi vuoi",lit:"«Різдво — зі своїми, Великдень — з ким хочеш»",mean:"Різдво святкують із родиною, а Великдень можна з друзями.",uk:"Різдво — свято родинне",ex:"— Vieni in montagna con noi a Natale? — No: Natale con i tuoi, Pasqua con chi vuoi!",exu:"— Поїдеш з нами в гори на Різдво? — Ні: Різдво — з родиною, а от на Великдень — будь ласка!"},
+{it:"Essere buono come il pane",lit:"«Бути добрим, як хліб»",mean:"Бути дуже доброю, щирою людиною.",uk:"Золота душа",ex:"Mia nonna è buona come il pane.",exu:"Моя бабуся — золота душа."},
+{it:"Mangiare il panettone",lit:"«З'їсти панеттоне»",mean:"Протриматися до Різдва. Так кажуть про футбольного тренера, якого не звільнили до свят, а жартома — про будь-кого.",uk:"Дотягнути до свят",ex:"Il nuovo allenatore riuscirà a mangiare il panettone?",exu:"Чи протримається новий тренер до Різдва?"}
+];
+module.exports = { YEAR, PROMO_PREFIX, PASS_SCORE, QUIZ_LEN, DAYS };

@@ -301,6 +301,9 @@ const adminAuth = basicAuth({
 app.use("/admin", adminAuth, express.static(path.join(__dirname, "admin")));
 app.use("/api/admin", adminAuth);
 
+// ---------- Адвент-календар (/avvento) ----------
+require("./avvento-routes")(app);
+
 
 // ---------- Спільний логін і пароль до /baza ----------
 app.get("/api/admin/baza/access", (req, res) => res.json(baza.info()));

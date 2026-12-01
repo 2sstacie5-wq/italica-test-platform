@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Адвент-календар · Italica</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" />
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Montserrat,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#faf6f0;color:#1a1a1a}
+.bar{background:#fff;border-bottom:1px solid #e9e2d8;padding:14px 24px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.bar b{font-size:16px}.bar a{color:#c25527;font-weight:600;text-decoration:none;font-size:14px}
+.wrap{max-width:1180px;margin:28px auto;padding:0 20px 60px}
+.card{background:#fff;border:1px solid #e9e2d8;border-radius:16px;padding:24px 26px;margin-bottom:18px}
+h1{font-size:24px;margin:0 0 8px}p{color:#5c5750;margin:0 0 12px;font-size:14.5px;line-height:1.55}
+.kpis{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0 4px}
+.kpi{background:#faf6f0;border-radius:12px;padding:10px 16px}.kpi b{display:block;font-size:22px}.kpi span{font-size:13px;color:#767066}
+.btn{display:inline-block;font:inherit;font-weight:700;font-size:14px;padding:10px 16px;border-radius:10px;border:none;background:#c25527;color:#fff;cursor:pointer;text-decoration:none}
+.btn.ghost{background:#fff;color:#c25527;border:1.5px solid #e9e2d8}
+input[type=search]{width:min(360px,100%);padding:10px 14px;border-radius:10px;border:1.5px solid #e9e2d8;font:inherit;font-size:15px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:14px;min-width:900px}
+th{text-align:left;color:#767066;font-size:12.5px;font-weight:600;padding:8px 6px;border-bottom:1px solid #e9e2d8;cursor:pointer;white-space:nowrap}
+td{padding:9px 6px;border-bottom:1px solid #f1ece5;vertical-align:middle}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.code{font-weight:800;letter-spacing:.05em;color:#1e5a43}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;background:#f3ece2;color:#7a5a3c}
+.pill.ok{background:#e2f4e9;color:#1e5a43}
+.x{background:none;border:1px solid #e9e2d8;color:#c94c4c;border-radius:8px;padding:5px 9px;cursor:pointer;font:inherit;font-size:13px}
+.muted{color:#767066;font-size:13px}
+</style>
+</head>
+<body>
+<div class="bar"><b>Pannello insegnante</b><a href="/admin/">← Тести</a><a href="/admin/baza/">База</a><a href="/avvento" target="_blank">Відкрити календар ↗</a></div>
+<main class="wrap">
+  <div class="card">
+    <h1>🎄 Адвент-календар: учасники</h1>
+    <p>Тут усі, хто зареєструвався на <b>/avvento</b>: скільки віконець відкрили, бали та результат квізу. Коли учень приходить із промокодом, знайдіть його тут і поставте галочку «Знижку видано» — так код не використають двічі.</p>
+    <p class="muted">Якщо учень загубив код входу (для іншого телефона), продиктуйте йому код із колонки «Код входу».</p>
+    <div class="kpis" id="kpis"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+      <a class="btn" href="/api/admin/avvento/test" target="_blank">Тестовий режим (усе відкрито) ↗</a>
+      <a class="btn ghost" href="/api/admin/avvento/test-off" target="_blank">Вимкнути тестовий режим</a>
+    </div>
+    <p class="muted" style="margin-top:8px">Тестовий режим діє лише в цьому браузері: можна відкрити всі віконця й пройти квіз до 24 грудня.</p>
+  </div>
+  <div class="card">
+    <input type="search" id="q" placeholder="Пошук: ім'я, контакт або промокод" />
+    <div class="tw"><table><thead><tr>
+      <th data-k="name">Ім'я</th><th data-k="contact">Контакт</th><th data-k="opened">Віконця</th><th data-k="pts">Бали</th>
+      <th data-k="best">Квіз</th><th data-k="code">Промокод</th><th>Знижку видано</th><th data-k="loginCode">Код входу</th><th data-k="lastSeen">Був(-ла)</th><th></th>
+    </tr></thead><tbody id="tb"><tr><td colspan="10" class="muted">Завантаження…</td></tr></tbody></table></div>
+  </div>
+</main>
+<script>
+{
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let rows=[],sortK="pts",dir=-1;
+const fmt=iso=>iso?new Date(iso).toLocaleString("uk-UA",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"—";
+const val=(r,k)=>k==="best"?r.quiz.best:k==="code"?(r.quiz.code||""):r[k];
+function draw(){
+  const q=document.getElementById("q").value.trim().toLowerCase();
+  const list=rows.filter(r=>!q||[r.name,r.contact,r.quiz.code].join(" ").toLowerCase().includes(q))
+    .sort((a,b)=>{const x=val(a,sortK),y=val(b,sortK);return (x>y?1:x<y?-1:0)*dir});
+  const passed=rows.filter(r=>r.quiz.passed).length,red=rows.filter(r=>r.quiz.redeemed).length;
+  document.getElementById("kpis").innerHTML=`<div class="kpi"><b>${rows.length}</b><span>учасників</span></div><div class="kpi"><b>${rows.filter(r=>r.opened>=24).length}</b><span>відкрили всі 24</span></div><div class="kpi"><b>${passed}</b><span>пройшли квіз</span></div><div class="kpi"><b>${red}</b><span>знижок видано</span></div>`;
+  document.getElementById("tb").innerHTML=list.length?list.map(r=>`<tr>
+    <td><b>${esc(r.name)}</b></td><td>${esc(r.contact)}</td><td class="n">${r.opened}/24</td><td class="n">${r.pts}</td>
+    <td>${r.quiz.passed?`<span class="pill ok">${r.quiz.best}/12 ✓</span>`:r.quiz.attempts?`<span class="pill">${r.quiz.best}/12 · спроб ${r.quiz.attempts}</span>`:"—"}</td>
+    <td>${r.quiz.code?`<span class="code">${esc(r.quiz.code)}</span>`:"—"}</td>
+    <td>${r.quiz.code?`<input type="checkbox" data-red="${esc(r.id)}" ${r.quiz.redeemed?"checked":""} aria-label="Знижку видано">`:""}</td>
+    <td class="code" style="color:#5c5750">${esc(r.loginCode)}</td><td class="muted">${fmt(r.lastSeen)}</td>
+    <td><button class="x" data-del="${esc(r.id)}">Видалити</button></td></tr>`).join(""):`<tr><td colspan="10" class="muted">Поки ніхто не зареєструвався.</td></tr>`;
+}
+async function load(){const r=await fetch("/api/admin/avvento/players",{cache:"no-store"});rows=await r.json();draw()}
+document.getElementById("q").oninput=draw;
+document.querySelector("thead").onclick=e=>{const k=e.target.dataset.k;if(!k)return;dir=sortK===k?-dir:(k==="name"||k==="contact"?1:-1);sortK=k;draw()};
+document.getElementById("tb").onchange=async e=>{const id=e.target.dataset.red;if(!id)return;
+  await fetch("/api/admin/avvento/players/"+encodeURIComponent(id),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({redeemed:e.target.checked})});
+  const r=rows.find(x=>x.id===id);if(r)r.quiz.redeemed=e.target.checked;draw()};
+document.getElementById("tb").onclick=async e=>{const id=e.target.dataset.del;if(!id)return;
+  const r=rows.find(x=>x.id===id);
+  if(e.target.dataset.sure!=="1"){e.target.dataset.sure="1";e.target.textContent="Точно видалити?";setTimeout(()=>{e.target.dataset.sure="";e.target.textContent="Видалити"},4000);return}
+  await fetch("/api/admin/avvento/players/"+encodeURIComponent(id),{method:"DELETE"});rows=rows.filter(x=>x.id!==id);draw()};
+load();setInterval(load,60000);
+}
+</script>
+</body>
+</html>
